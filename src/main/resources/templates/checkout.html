@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body class="checkout-body">
+<main class="container narrow">
+    <div class="card form">
+        <p class="badge">Test payment provider</p>
+        <h1 th:text="|${#numbers.formatDecimal(support.amount, 1, 'WHITESPACE', 0, 'POINT')} KGS|">Amount</h1>
+        <p th:text="|${support.coffees} × coffee for ${support.creator.displayName}|">description</p>
+        <p class="muted">This page plays the role of a payment provider. Choosing an outcome sends a signed webhook to the app,
+            exactly as a real provider would.</p>
+        <form th:action="@{/checkout/{t}/pay(t=${support.checkoutToken})}" method="post">
+            <button class="btn" type="submit">Pay successfully</button>
+        </form>
+        <form th:action="@{/checkout/{t}/cancel(t=${support.checkoutToken})}" method="post">
+            <button class="btn secondary" type="submit">Payment fails / cancel</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

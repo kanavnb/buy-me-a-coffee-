@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <p class="alert ok" th:if="${param.welcome}">Your page is live! Share the link below.</p>
+    <p class="alert ok" th:if="${saved}">Profile saved.</p>
+
+    <div class="page-head">
+        <h1 th:text="|Hi, ${creator.displayName}|">Hi</h1>
+        <a class="btn secondary" th:href="@{/c/{slug}(slug=${creator.slug})}" th:text="|Your page: /c/${creator.slug}|">page</a>
+    </div>
+
+    <div class="stats">
+        <div class="card stat"><span class="muted">Total earned</span>
+            <b th:text="|${#numbers.formatDecimal(stats.totalEarned, 1, 'WHITESPACE', 0, 'POINT')} KGS|">0</b></div>
+        <div class="card stat"><span class="muted">This month</span>
+            <b th:text="|${#numbers.formatDecimal(stats.thisMonth, 1, 'WHITESPACE', 0, 'POINT')} KGS|">0</b></div>
+        <div class="card stat"><span class="muted">Supporters</span><b th:text="${stats.supporters}">0</b></div>
+        <div class="card stat"><span class="muted">Coffees</span><b th:text="${stats.coffees}">0</b></div>
+    </div>
+
+    <div class="columns">
+        <section>
+            <h2>Supporters</h2>
+            <p class="muted" th:if="${supports.isEmpty()}">No supporters yet. Share your page!</p>
+            <ul class="feed">
+                <li th:each="s : ${supports}" class="card">
+                    <strong th:text="${s.supporterName}">Name</strong>
+                    <span class="muted" th:text="|${s.coffees} × ☕ · ${#numbers.formatDecimal(s.amount, 1, 'WHITESPACE', 0, 'POINT')} KGS · ${dateFormat.format(s.paidAt)}|"></span>
+                    <span class="badge" th:if="${s.privateMessage}">private</span>
+                    <p th:if="${s.message}" th:text="${s.message}">message</p>
+                </li>
+            </ul>
+            <div class="pager" th:if="${supports.totalPages > 1}">
+                <a th:if="${supports.hasPrevious()}" th:href="@{/dashboard(page=${supports.number - 1})}">‹ Newer</a>
+                <span th:text="|Page ${supports.number + 1} of ${supports.totalPages}|"></span>
+                <a th:if="${supports.hasNext()}" th:href="@{/dashboard(page=${supports.number + 1})}">Older ›</a>
+            </div>
+        </section>
+
+        <form class="card form" th:action="@{/dashboard/profile}" th:object="${form}" method="post" novalidate>
+            <h2>Page settings</h2>
+            <label>Name
+                <input th:field="*{displayName}" required maxlength="60">
+                <span class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>
+            </label>
+            <label>About you
+                <textarea th:field="*{bio}" rows="4" maxlength="500"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></span>
+            </label>
+            <label>Price of one coffee, KGS
+                <input type="number" th:field="*{coffeePrice}" min="10" max="10000" step="1" required>
+                <span class="field-error" th:if="${#fields.hasErrors('coffeePrice')}" th:errors="*{coffeePrice}"></span>
+            </label>
+            <label>Monthly goal, KGS (optional)
+                <input type="number" th:field="*{monthlyGoal}" min="100" step="1">
+                <span class="field-error" th:if="${#fields.hasErrors('monthlyGoal')}" th:errors="*{monthlyGoal}"></span>
+            </label>
+            <button class="btn" type="submit">Save</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

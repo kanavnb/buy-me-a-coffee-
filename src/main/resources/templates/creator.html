@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${creator.displayName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <p class="alert ok" th:if="${thanks}" th:text="|Thank you, ${thanks}! Your coffee is on its way ☕|"></p>
+    <p class="alert" th:if="${cancelled}">Payment cancelled, nothing was charged.</p>
+
+    <div class="profile">
+        <div class="avatar large" th:text="${#strings.substring(creator.displayName, 0, 1)}">A</div>
+        <div>
+            <h1 th:text="${creator.displayName}">Name</h1>
+            <p class="lead" th:if="${creator.bio}" th:text="${creator.bio}">bio</p>
+            <p class="muted" th:text="|${stats.supporters} supporter${stats.supporters == 1 ? '' : 's'} · ${stats.coffees} coffee${stats.coffees == 1 ? '' : 's'}|">stats</p>
+        </div>
+    </div>
+
+    <div class="columns">
+        <form class="card form" th:action="@{/c/{slug}/support(slug=${creator.slug})}" th:object="${form}" method="post" novalidate>
+            <h2 th:text="|Buy ${creator.displayName} a coffee|">Buy a coffee</h2>
+            <p class="muted" th:text="|One coffee = ${#numbers.formatDecimal(creator.coffeePrice, 1, 'WHITESPACE', 0, 'POINT')} KGS|">price</p>
+
+            <fieldset class="coffees">
+                <legend>How many coffees?</legend>
+                <label th:each="n : ${#numbers.sequence(1, 5)}" class="chip">
+                    <input type="radio" th:field="*{coffees}" th:value="${n}">
+                    <span th:text="${n}">1</span>
+                </label>
+            </fieldset>
+            <span class="field-error" th:if="${#fields.hasErrors('coffees')}" th:errors="*{coffees}"></span>
+
+            <label>Your name
+                <input th:field="*{supporterName}" required maxlength="60">
+                <span class="field-error" th:if="${#fields.hasErrors('supporterName')}" th:errors="*{supporterName}"></span>
+            </label>
+            <label>Message (optional)
+                <textarea th:field="*{message}" rows="3" maxlength="500" placeholder="Say something nice…"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></span>
+            </label>
+            <label class="check"><input type="checkbox" th:field="*{privateMessage}"> Only show my message to the creator</label>
+            <button class="btn" type="submit">Support</button>
+        </form>
+
+        <section>
+            <div class="card" th:if="${creator.monthlyGoal != null}">
+                <h3>Monthly goal</h3>
+                <progress max="100" th:value="${stats.goalPercent}"></progress>
+                <p class="muted" th:text="|${#numbers.formatDecimal(stats.thisMonth, 1, 'WHITESPACE', 0, 'POINT')} of ${#numbers.formatDecimal(creator.monthlyGoal, 1, 'WHITESPACE', 0, 'POINT')} KGS this month (${stats.goalPercent}%)|"></p>
+            </div>
+
+            <h3>Recent supporters</h3>
+            <p class="muted" th:if="${feed.isEmpty()}">Be the first one!</p>
+            <ul class="feed">
+                <li th:each="s : ${feed}" class="card">
+                    <strong th:text="${s.supporterName}">Name</strong>
+                    <span class="muted" th:text="|bought ${s.coffees} coffee${s.coffees > 1 ? 's' : ''}|"></span>
+                    <p th:if="${s.message != null and !s.privateMessage}" th:text="${s.message}">message</p>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create your page')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow">
+    <form class="card form" th:action="@{/signup}" th:object="${form}" method="post" novalidate>
+        <h1>Create your page</h1>
+
+        <label>Your name or project
+            <input th:field="*{displayName}" required maxlength="60">
+            <span class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>
+        </label>
+        <label>Page address
+            <span class="prefix-input"><span>/c/</span><input th:field="*{slug}" required placeholder="your-name"></span>
+            <span class="field-error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
+        </label>
+        <label>Price of one coffee, KGS
+            <input type="number" th:field="*{coffeePrice}" min="10" max="10000" step="1" required>
+            <span class="field-error" th:if="${#fields.hasErrors('coffeePrice')}" th:errors="*{coffeePrice}"></span>
+        </label>
+        <label>Email
+            <input type="email" th:field="*{email}" required autocomplete="email">
+            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </label>
+        <label>Password
+            <input type="password" th:field="*{password}" required minlength="8" autocomplete="new-password">
+            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </label>
+        <button class="btn" type="submit">Create page</button>
+        <p class="muted">Already have one? <a th:href="@{/login}">Log in</a></p>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

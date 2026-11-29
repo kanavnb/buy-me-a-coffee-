@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Support creators')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <section class="hero">
+        <h1>Let your audience buy you a coffee</h1>
+        <p class="lead">A simple page where fans support your work with a small payment and a kind word.
+            No subscriptions, no fuss.</p>
+        <a class="btn" th:href="@{/signup}">Create your page</a>
+    </section>
+
+    <section th:if="${!creators.isEmpty()}">
+        <h2>New creators</h2>
+        <div class="grid">
+            <a class="card creator-card" th:each="c : ${creators}" th:href="@{/c/{slug}(slug=${c.slug})}">
+                <div class="avatar" th:text="${#strings.substring(c.displayName, 0, 1)}">A</div>
+                <div>
+                    <strong th:text="${c.displayName}">Name</strong>
+                    <p class="muted" th:text="${c.bio != null ? #strings.abbreviate(c.bio, 80) : '/c/' + c.slug}">bio</p>
+                </div>
+            </a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
